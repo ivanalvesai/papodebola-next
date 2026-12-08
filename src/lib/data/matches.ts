@@ -346,7 +346,7 @@ const BR_BAR_LEAGUE_IDS = new Set([325, 390, 1281, 373]); // Série A, B, C, Cop
 // Ligas com página de campeonato própria (getChampionshipData tem os jogos): a URL do
 // lance a lance fica LIMPA (…/jogo/{data}/{casa}-{fora}) — é a que os posts/SEO usam.
 // Série A/B/C + Copa do Brasil. (Copa do Mundo tem rota própria, não passa por aqui.)
-const CLEAN_MATCH_SLUG_LEAGUES = new Set([325, 390, 1281, 373, 10783]); // + Liga das Nações
+const CLEAN_MATCH_SLUG_LEAGUES = new Set([325, 390, 1281, 373, 10783, 7, 679]); // + Liga das Nações, Champions, Europa League
 
 function leagueMatchHref(m: NormalizedMatch): string | undefined {
   const t = m.leagueId != null ? TOURNAMENT_BY_ID[m.leagueId] : undefined;
@@ -421,7 +421,15 @@ export function mergeBarMatches(...lists: NormalizedMatch[][]): NormalizedMatch[
 // Campeonatos FORA do calendário CBF que também entram na barra da home (Hoje/Próximos):
 // os agendados vêm da tabela do campeonato (getChampionshipData, já cacheada/snapshot →
 // custo ~zero); ao vivo, o card do matches/live (api_*) substitui o agendado.
-const BAR_EXTRA_CHAMPS = ["liga-das-nacoes"];
+// Champions e Europa League entraram em 08/12/2026: sem Brasileirão (fim de temporada) a
+// barra ficava "Nenhum jogo encontrado" até a bola rolar na Europa.
+const BAR_EXTRA_CHAMPS = ["liga-das-nacoes", "champions-league", "europa-league"];
+/** leagueId → slug dos extras da barra (a home liga o polling ao vivo de cada um na janela do jogo). */
+export const BAR_EXTRA_LIVE_SLUG: Record<number, string> = {
+  10783: "liga-das-nacoes",
+  7: "champions-league",
+  679: "europa-league",
+};
 const BAR_EXTRA_DAYS = 7;
 
 function hhmmBR(ts: number): string {
