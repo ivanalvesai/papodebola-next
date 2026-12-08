@@ -343,7 +343,9 @@ const lexicalConverters: any = ({ defaultConverters }: any) => ({
         })
         .join("");
       const note = f.note ? `<div class="pdb-tt-note">${escHtml(String(f.note))}</div>` : "";
-      return `<div class="pdb-tt">${head}<div class="pdb-tt-wrap"><table class="pdb-tt-table"><thead><tr>${ths}</tr></thead><tbody>${body}</tbody></table></div>${note}</div>`;
+      const tt = `<div class="pdb-tt${f.half ? " pdb-tt-half" : ""}">${head}<div class="pdb-tt-wrap"><table class="pdb-tt-table"><thead><tr>${ths}</tr></thead><tbody>${body}</tbody></table></div>${note}</div>`;
+      // Meia largura: marcadores pra groupHalfTables juntar as seguidas numa grade de 2 colunas.
+      return f.half ? `<!--tth-->${tt}<!--/tth-->` : tt;
     },
     // ── Vertical de apostas ──
     // Tabela comparativa: # / Casa (logo + nome) / Nota / Licença / Pagamento / Diferencial.
@@ -520,6 +522,13 @@ const lexicalConverters: any = ({ defaultConverters }: any) => ({
 
 // Dá `id` aos títulos (H2/H3) que ainda não têm — é o que faz o índice "Nesta página"
 // e os links âncora funcionarem sem o editor precisar cuidar disso na mão.
+// Junta tabelas "meia largura" (teamsTable com half) seguidas numa grade de 2 colunas.
+function groupHalfTables(html: string): string {
+  return html.replace(/(?:<!--tth-->[\s\S]*?<!--\/tth-->\s*)+/g, (run) =>
+    `<div class="pdb-tt-grid">${run.replace(/<!--\/?tth-->/g, "")}</div>`
+  );
+}
+
 function withHeadingAnchors(html: string): string {
   const used = new Set<string>();
   return html.replace(/<(h[23])(\s[^>]*)?>([\s\S]*?)<\/\1>/gi, (full, tag, attrs = "", inner) => {
@@ -562,7 +571,7 @@ function postBodyHtml(p: any): string {
   const c = p.content;
   if (c && typeof c === "object" && c.root && Array.isArray(c.root.children) && c.root.children.length) {
     try {
-      return stripUnsafeUrls(fillAutoToc(withHeadingAnchors(convertLexicalToHTML({ data: c, converters: lexicalConverters }))));
+      return stripUnsafeUrls(fillAutoToc(withHeadingAnchors(groupHalfTables(convertLexicalToHTML({ data: c, converters: lexicalConverters })))));
     } catch {
       return p.body || "";
     }
@@ -620,7 +629,7 @@ export function lexicalToHtml(content: any): string {
   try {
     // Mesmo pós-processamento do corpo do post: âncoras nos títulos + índice automático.
     // stripUnsafeUrls: o conversor de link padrão do Payload não filtra `javascript:`.
-    return stripUnsafeUrls(fillAutoToc(withHeadingAnchors(convertLexicalToHTML({ data: content, converters: lexicalConverters }))));
+    return stripUnsafeUrls(fillAutoToc(withHeadingAnchors(groupHalfTables(convertLexicalToHTML({ data: content, converters: lexicalConverters })))));
   } catch {
     return "";
   }
