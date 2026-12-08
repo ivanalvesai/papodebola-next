@@ -8,6 +8,9 @@ export const COMPS = {
   nl: { hub: "/futebol/futebol-internacional/liga-das-nacoes", nome: "Liga das Nações", tabela: "a tabela completa da Liga das Nações", time: "Seleção", clubes: false },
   a: { hub: "/futebol/brasileirao-serie-a", nome: "Brasileirão Série A", tabela: "a classificação completa do Brasileirão Série A", time: "Time", clubes: true },
   b: { hub: "/futebol/brasileirao-serie-b", nome: "Brasileirão Série B", tabela: "a classificação completa da Série B", time: "Time", clubes: true },
+  bundesliga: { hub: "/futebol/bundesliga", nome: "Bundesliga", tabela: "a classificação completa da Bundesliga", time: "Time", clubes: true },
+  ligue1: { hub: "/futebol/ligue-1", nome: "Ligue 1", tabela: "a classificação completa da Ligue 1", time: "Time", clubes: true },
+  laliga: { hub: "/futebol/la-liga", nome: "La Liga", tabela: "a classificação completa de La Liga", time: "Time", clubes: true },
 };
 
 // o.data = { slug: "14-11-2026", longa: "sábado, 14 de novembro", frase: "Neste sábado, 14 de novembro de 2026" }
@@ -89,3 +92,4 @@ export const SEG16 = { slug: "16-11-2026", longa: "segunda-feira, 16 de novembro
 export const TER17 = { slug: "17-11-2026", longa: "terça-feira, 17 de novembro", curta: "terça, 17/11", frase: "Nesta terça-feira, 17 de novembro de 2026" };
 export const QUA18 = { slug: "18-11-2026", longa: "quarta-feira, 18 de novembro", curta: "quarta, 18/11", frase: "Nesta quarta-feira, 18 de novembro de 2026" };
 export const QUI19 = { slug: "19-11-2026", longa: "quinta-feira, 19 de novembro", curta: "quinta, 19/11", frase: "Nesta quinta-feira, 19 de novembro de 2026" };
+export const SEX20 = { slug: "20-11-2026", longa: "sexta-feira, 20 de novembro", curta: "sexta, 20/11", frase: "Nesta sexta-feira, 20 de novembro de 2026" };

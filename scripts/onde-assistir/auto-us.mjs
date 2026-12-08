@@ -164,8 +164,8 @@ function canais(g, A, Bn) {
   const k = `${A}|${Bn}`.toLowerCase(), c = CANAIS[k] || {};
   if (g.liga === "nba") {
     if (!c.tv) return { canal: LP, canalLongo: `${LP} (streaming, por assinatura)`, canalCapa: "NBA LEAGUE PASS", canalCapaAlt: "no NBA League Pass",
-      faq: `A partida passa no ${LP}, serviço de streaming da NBA, por assinatura. Não há transmissão na TV aberta ou fechada.`,
-      assistir: [`O jogo não tem transmissão na TV brasileira. Ele passa só no ${LP}, o serviço de streaming da própria NBA, que exige assinatura e funciona no site, no aplicativo e em smart TVs.`] };
+      faq: `A partida passa no ${LP}, serviço de streaming da NBA, por assinatura. Não há transmissão na TV aberta ou fechada.${c.nota ? ` ${c.nota}` : ""}`,
+      assistir: [`O jogo não tem transmissão na TV brasileira. Ele passa no ${LP}, o serviço de streaming da própria NBA, que exige assinatura e funciona no site, no aplicativo e em smart TVs.${c.nota ? ` ${c.nota}` : ""}`] };
     return { canal: `${c.tv} e ${LP}`, canalLongo: `${c.tvLongo} e ${LP}`, canalCapa: c.capa, canalCapaAlt: c.capaAlt,
       faq: `A partida tem transmissão ${c.faq} e do ${LP}, às ${hora(g.ts)} de Brasília.`, assistir: [c.assistir, `Todos os jogos da temporada também estão no ${LP}, com assinatura própria.`] };
   }

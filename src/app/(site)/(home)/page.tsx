@@ -21,6 +21,7 @@ import { getChampionshipData } from "@/lib/data/championship";
 import { enrichStandingsWithForm } from "@/lib/standings-utils";
 import { Editable, getEditableText } from "@/components/editable";
 import { buildMetadata } from "@/lib/seo/build-metadata";
+import { AdSlot } from "@/components/ads/ad-slot";
 import type { ChampionshipMatch } from "@/types/match";
 import type { ChampionshipData } from "@/types/tournament";
 
@@ -150,6 +151,8 @@ export default async function HomePage() {
         {/* Os 3 destaques ocupam a largura toda (acima da tabela), senão o card grande
             fica estreito/vertical e a foto é cortada. O feed segue na coluna principal. */}
         {articles.length > 0 && <FeaturedNews articles={articles} />}
+        {/* AdSense: faixa entre os destaques e o feed (como o ge) */}
+        <AdSlot slot="horizontal" className="!my-0" />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
           {/* Main content */}
           <div className="space-y-6">
@@ -167,6 +170,7 @@ export default async function HomePage() {
                 So aparece no mobile (no desktop ficam no sidebar). */}
             <div className="space-y-6 lg:hidden">
               <StandingsWidget standings={standings} />
+              <AdSlot slot="lateral" className="!my-0" />
             </div>
             <TransfersSection transfers={transfers} />
           </div>
@@ -177,6 +181,7 @@ export default async function HomePage() {
                 Noticias. So no desktop; no mobile sobe pra logo apos as noticias. */}
             <div className="hidden lg:block space-y-6">
               <StandingsWidget standings={standings} />
+              <AdSlot slot="lateral" className="!my-0" />
             </div>
             <MyTeamWidget />
             <NextMatchWidget match={nextMatch} />
