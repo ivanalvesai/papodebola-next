@@ -309,6 +309,10 @@ export function ProseStyles() {
             display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px;
           }
           .prose-article .pdb-statcard-list:has(li:nth-child(6)) li:last-child { border-bottom: 1px solid #f0f2f4; }
+          /* Em 2 colunas: rótulo pequeno em cima, valor embaixo (nada quebra no meio). */
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) li { flex-direction: column; gap: 2px; padding: 10px 0; }
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) li span { font-size: 14px; color: #6b7280; }
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) strong { text-align: left; }
         }
         .prose-article .pdb-proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 32px; }
         .prose-article .pdb-pros, .prose-article .pdb-cons {
@@ -377,7 +381,7 @@ export function ProseStyles() {
           width: 26px; height: 26px; object-fit: contain; border-radius: 3px;
           display: inline-block; vertical-align: -8px; margin: 0 10px 0 0;
         }
-        .prose-article .pdb-tt-crest-empty { display: inline-block; width: 26px; height: 26px; margin: 0 10px 0 0; }
+        .prose-article .pdb-tt-crest-empty { display: inline-block; width: 26px; height: 26px; margin: 0 10px 0 0; vertical-align: -8px; }
         /* Tabelas "meia largura" seguidas: grade de 2 colunas no computador. */
         .prose-article .pdb-tt-grid { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
         @media (min-width: 768px) {
