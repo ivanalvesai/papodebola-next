@@ -299,6 +299,21 @@ export function ProseStyles() {
         }
         .prose-article .pdb-statcard-list li:last-child { border-bottom: 0; }
         .prose-article .pdb-statcard-list strong { color: #1A1D23; }
+        /* O corpo do card ocupa a largura toda (antes encolhia e deixava metade do card vazia). */
+        .prose-article .pdb-statcard-body { flex: 1; min-width: 0; }
+        .prose-article .pdb-statcard-list li span { flex-shrink: 0; }
+        .prose-article .pdb-statcard-list strong { text-align: right; }
+        /* Card com 6+ linhas: 2 colunas no computador, pra não virar uma lista comprida. */
+        @media (min-width: 768px) {
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) {
+            display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px;
+          }
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) li:last-child { border-bottom: 1px solid #f0f2f4; }
+          /* Em 2 colunas: rótulo pequeno em cima, valor embaixo (nada quebra no meio). */
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) li { flex-direction: column; gap: 2px; padding: 10px 0; }
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) li span { font-size: 14px; color: #6b7280; }
+          .prose-article .pdb-statcard-list:has(li:nth-child(6)) strong { text-align: left; }
+        }
         .prose-article .pdb-proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 32px; }
         .prose-article .pdb-pros, .prose-article .pdb-cons {
           border: 1px solid #e2e5e9; border-radius: 12px; padding: 14px 16px; background: #fff;
@@ -366,7 +381,18 @@ export function ProseStyles() {
           width: 26px; height: 26px; object-fit: contain; border-radius: 3px;
           display: inline-block; vertical-align: -8px; margin: 0 10px 0 0;
         }
-        .prose-article .pdb-tt-crest-empty { display: inline-block; width: 26px; height: 26px; margin: 0 10px 0 0; }
+        .prose-article .pdb-tt-crest-empty { display: inline-block; width: 26px; height: 26px; margin: 0 10px 0 0; vertical-align: -8px; }
+        /* Tabelas "meia largura" seguidas: grade de 2 colunas no computador. */
+        .prose-article .pdb-tt-grid { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+        @media (min-width: 768px) {
+          .prose-article .pdb-tt-grid { grid-template-columns: 1fr 1fr; }
+          .prose-article .pdb-tt-grid .pdb-tt { margin-bottom: 16px; }
+          .prose-article .pdb-tt-grid { margin-bottom: 16px; }
+        }
+        .prose-article .pdb-tt-half table.pdb-tt-table { min-width: 0; }
+        .prose-article .pdb-tt-half table.pdb-tt-table td,
+        .prose-article .pdb-tt-half table.pdb-tt-table thead th { padding: 8px 10px; }
+        .prose-article .pdb-tt-half table.pdb-tt-table td:not(.pdb-tt-team) { color: #5b6470; font-size: 14px; }
         .prose-article .pdb-tt-note {
           padding: 10px 14px; font-size: 14px; color: #5b6470; background: #fafbfc;
           border-top: 1px solid #eef0f2;

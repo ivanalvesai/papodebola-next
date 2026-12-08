@@ -381,6 +381,12 @@ const richTextEditor = lexicalEditor({
                         ],
                       },
                       { name: "note", type: "text", label: "Nota abaixo da tabela (opcional)" },
+                      {
+                        name: "half",
+                        type: "checkbox",
+                        label: "Meia largura (2 tabelas lado a lado)",
+                        admin: { description: "Tabelas seguidas com esta opção ficam em 2 colunas no computador (no celular, uma embaixo da outra). Ex.: potes de um sorteio." },
+                      },
                     ],
                   },
                   // ── Blocos da vertical de APOSTAS (guia /apostas/casas-de-apostas) ──
