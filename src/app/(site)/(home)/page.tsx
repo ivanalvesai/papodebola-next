@@ -12,7 +12,7 @@ import { NextMatchWidget } from "@/components/sidebar/next-match-widget";
 import { RecentResultsWidget } from "@/components/sidebar/recent-results-widget";
 import { MyTeamWidget } from "@/components/sidebar/my-team-widget";
 
-import { getTodayMatches, getBrazilianBarMatches, freshMatches, relevantBarMatches, mergeBarMatches } from "@/lib/data/matches";
+import { getTodayMatches, getBrazilianBarMatches, freshMatches, relevantBarMatches, mergeBarMatches, BAR_EXTRA_LIVE_SLUG } from "@/lib/data/matches";
 import { getTransfers } from "@/lib/data/home"; // getHighlights desativado (ver Destaques)
 import { getLatestArticles, getArticles } from "@/lib/data/articles";
 import { getBrasileiraoStandings } from "@/lib/data/standings";
@@ -119,22 +119,29 @@ export default async function HomePage() {
   const nowSec = Date.now() / 1000;
   const leagueLiveSoon = brazilBar.today.some(
     (m) =>
-      m.leagueId !== 10783 &&
+      !(m.leagueId != null && m.leagueId in BAR_EXTRA_LIVE_SLUG) &&
       (m.status === "live" ||
       m.status === "halftime" ||
       (m.status === "scheduled" && m.timestamp - nowSec < 90 * 60))
   );
-  // Liga das Nações (e outros extras da barra): mesmo critério, só com jogo dela na janela.
-  const nationsLiveSoon = brazilBar.today.some(
-    (m) =>
-      m.leagueId === 10783 &&
-      (m.status === "live" || m.status === "halftime" || (m.status === "scheduled" && m.timestamp - nowSec < 90 * 60))
-  );
+  // Extras da barra (Liga das Nações, Champions, Europa League): mesmo critério, cada
+  // campeonato só liga o polling quando tem jogo dele na janela.
+  const extraLiveSlugs = [
+    ...new Set(
+      brazilBar.today
+        .filter(
+          (m) =>
+            m.leagueId != null && m.leagueId in BAR_EXTRA_LIVE_SLUG &&
+            (m.status === "live" || m.status === "halftime" || (m.status === "scheduled" && m.timestamp - nowSec < 90 * 60))
+        )
+        .map((m) => BAR_EXTRA_LIVE_SLUG[m.leagueId as number]),
+    ),
+  ];
   const liveEndpoints = [
     ...(leagueLiveSoon
       ? ["/api/championship/brasileirao-serie-a/ao-vivo", "/api/championship/brasileirao-serie-b/ao-vivo"]
       : []),
-    ...(nationsLiveSoon ? ["/api/championship/liga-das-nacoes/ao-vivo"] : []),
+    ...extraLiveSlugs.map((slug) => `/api/championship/${slug}/ao-vivo`),
   ];
 
   return (
