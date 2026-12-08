@@ -205,3 +205,8 @@
 .pdb-banner-fallback { display: flex; flex-direction: column; gap: 4px; padding: 22px 20px; background: linear-gradient(90deg, #00965E, #00b473); color: #fff; }
 .pdb-banner-fallback strong { font-size: 18px; }
 .pdb-banner-fallback span { font-size: 13px; opacity: .92; }
+
+/* AdSense: espaço sem anúncio (o Google não preencheu) some em vez de ficar em branco. */
+.pdb-ad:has(ins[data-ad-status="unfilled"]) {
+  display: none;
+}

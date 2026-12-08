@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { splitAtMatchInfoSlot } from "@/lib/watch-info";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,12 +17,14 @@ import { BettingDisclaimer } from "@/components/apostas/betting-disclaimer";
 import { AffiliateDisclosure } from "@/components/cupons/affiliate-disclosure";
 import { CouponCopyLoader } from "@/components/article/coupon-copy";
 import { FaqSchema, RankingSchema } from "@/components/seo/faq-schema";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { splitBodyForAds, NO_ADS_CATEGORIES } from "@/lib/ads";
 
 type Standings = Awaited<ReturnType<typeof getBrasileiraoStandings>>;
 
 // Sidebar de engajamento do artigo (desktop): empurra o leitor de SEO pra
 // próxima sessão em vez de virar beco sem saída. Reusa a classificação real.
-function ArticleSidebar({ standings }: { standings: Standings }) {
+function ArticleSidebar({ standings, ads }: { standings: Standings; ads: boolean }) {
   const ctas = [
     { href: "/jogos-de-hoje", label: "Jogos de hoje", icon: CalendarDays },
     { href: "/futebol/copa-do-mundo", label: "Copa do Mundo 2026", icon: Trophy },
@@ -49,7 +51,23 @@ function ArticleSidebar({ standings }: { standings: Standings }) {
         </div>
       </div>
       {standings.length > 0 && <StandingsWidget standings={standings} />}
+      {ads && <AdSlot slot="lateral" className="!my-0" />}
     </div>
+  );
+}
+
+// Corpo do post com anúncios in-article entre parágrafos (regras em splitBodyForAds).
+function BodyWithAds({ html, ads }: { html: string; ads: boolean }) {
+  const parts = ads ? splitBodyForAds(html) : [html];
+  return (
+    <article>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <AdSlot slot="artigo" />}
+          <div className="prose-article" dangerouslySetInnerHTML={{ __html: part }} />
+        </Fragment>
+      ))}
+    </article>
   );
 }
 
@@ -164,6 +182,9 @@ export function ArticleView({
   // Notícia comum mantém a sidebar. Lista explícita: é decisão editorial, não automática.
   const wide = WIDE_ARTICLE_SLUGS.has(article.slug);
   const colWidth = wide ? "max-w-[940px]" : "max-w-[680px]";
+  // Anúncios (AdSense) no estilo do ge: no meio do texto longo, no fim e na lateral.
+  // Fora de Casas de Apostas (política de jogos do AdSense) e dos guias long-form.
+  const ads = !wide && !NO_ADS_CATEGORIES.has(article.category);
 
   return (
     <>
@@ -255,10 +276,10 @@ export function ArticleView({
             <>
               {bodyBefore && <div className="prose-article" dangerouslySetInnerHTML={{ __html: bodyBefore }} />}
               {matchCard}
-              <article className="prose-article" dangerouslySetInnerHTML={{ __html: bodyAfter }} />
+              <BodyWithAds html={bodyAfter} ads={ads} />
             </>
           ) : (
-            <article className="prose-article" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            <BodyWithAds html={bodyHtml} ads={ads} />
           )}
           {article.category === "Cupons" && <AffiliateDisclosure className="mt-8" html={bodyHtml} />}
           {bodyHtml.includes("instagram-media") && <InstagramEmbedLoader />}
@@ -295,11 +316,13 @@ export function ArticleView({
             </p>
             <ShareButtons url={articleUrl} title={article.rewrittenTitle} />
           </div>
+
+          {ads && <AdSlot slot="horizontal" className="mb-0" />}
         </div>
 
         {!wide && (
           <aside className="mt-10 hidden lg:mt-0 lg:block lg:sticky lg:top-4">
-            <ArticleSidebar standings={standings} />
+            <ArticleSidebar standings={standings} ads={ads} />
           </aside>
         )}
       </div>
