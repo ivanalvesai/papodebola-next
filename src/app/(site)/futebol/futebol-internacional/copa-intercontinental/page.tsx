@@ -7,7 +7,8 @@ import { NewsFeed } from "@/components/news/news-feed";
 import { PageBreadcrumb } from "@/components/seo/page-breadcrumb";
 import { getWatchPosts } from "@/lib/data/watch";
 import { WatchPostsStrip } from "@/components/onde-assistir/watch-post-card";
-import { IcMatchCard, IcBracketMatch } from "@/components/intercontinental/ic-match-card";
+import { IcMatchCard } from "@/components/intercontinental/ic-match-card";
+import { IcPhaseCarousel } from "@/components/intercontinental/ic-phase-carousel";
 import { LiveRefresh } from "@/components/intercontinental/live-refresh";
 import {
   getIntercontinentalFixtures,
@@ -50,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const PHASE_COLUMNS: { order: number; title: string }[] = [
   { order: 1, title: "Primeira fase" },
   { order: 2, title: "Segunda fase" },
-  { order: 3, title: "Semifinal" },
+  { order: 3, title: "Copa Challenger" },
   { order: 4, title: "Final" },
 ];
 
@@ -101,19 +102,15 @@ export default async function CopaIntercontinentalPage() {
   const live = fixtures.filter((f) => ["live", "halftime"].includes(icStatus(f)));
   const nowSec = Date.now() / 1000;
   const next = fixtures.find((f) => icStatus(f) === "scheduled" && f.timestamp > nowSec - 3 * 3600);
-  // Destaque: jogo ao vivo; senão o próximo; senão o último disputado (a final, no fim).
-  const featured = live[0] || next || fixtures[fixtures.length - 1];
 
-  const byPhase = new Map<number, IcFixture[]>();
-  for (const f of fixtures) {
-    const list = byPhase.get(f.phase.order) || [];
-    list.push(f);
-    byPhase.set(f.phase.order, list);
-  }
-  // Lista por fase: a mais recente primeiro (o que está acontecendo fica no topo).
-  const phaseSections = [...byPhase.entries()].sort((a, b) => b[0] - a[0]);
-  const phaseTitle = (order: number, list: IcFixture[]) =>
-    order === 2 ? "Segunda fase" : list[0]?.phase.name || PHASE_COLUMNS.find((c) => c.order === order)?.title || "";
+  // Fases na ordem do torneio; abre na fase do jogo ao vivo, senão na do próximo jogo,
+  // senão na última (torneio encerrado).
+  const phases = PHASE_COLUMNS.map((col) => ({
+    ...col,
+    list: fixtures.filter((f) => f.phase.order === col.order),
+  })).filter((p) => p.list.length);
+  const focus = live[0] || next;
+  const initial = focus ? phases.findIndex((p) => p.order === focus.phase.order) : phases.length - 1;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -153,60 +150,23 @@ export default async function CopaIntercontinentalPage() {
       <h1 className="text-2xl font-bold leading-tight text-text-primary sm:text-3xl">{h1}</h1>
       <p className="mb-6 mt-2 text-base text-text-secondary">{subtitle}</p>
 
-      {featured && (
-        <section className="mb-8">
-          <h2 className="mb-3 border-b-2 border-green pb-2 text-lg font-bold text-text-primary">
-            {live.length ? "Ao vivo agora" : next ? "Próximo jogo" : "Último jogo"}
-          </h2>
-          <div className="mx-auto max-w-3xl">
-            <IcMatchCard f={featured} big />
-          </div>
-        </section>
+      {phases.length > 0 ? (
+        <div className="mx-auto max-w-4xl">
+          <IcPhaseCarousel
+            initial={initial}
+            phases={phases.map((p) => ({
+              key: String(p.order),
+              title: p.title,
+              content: p.list.map((f) => <IcMatchCard key={f.id} f={f} />),
+            }))}
+          />
+          <p className="-mt-5 mb-8 text-center text-sm text-text-muted">
+            Horários de Brasília. Jogo único, com prorrogação e pênaltis em caso de empate.
+          </p>
+        </div>
+      ) : (
+        <p className="mb-8 text-text-secondary">Os jogos aparecem aqui assim que a tabela for carregada.</p>
       )}
-
-      {fixtures.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 border-b-2 border-green pb-2 text-lg font-bold text-text-primary">Chaveamento</h2>
-          <div className="grid gap-4 md:grid-cols-4">
-            {PHASE_COLUMNS.map((col) => {
-              const list = byPhase.get(col.order) || [];
-              return (
-                <div key={col.order} className="flex flex-col">
-                  <h3 className="mb-2 text-center text-sm font-bold uppercase tracking-wide text-text-muted">{col.title}</h3>
-                  <div className="flex flex-1 flex-col justify-around gap-3 rounded-xl bg-green-light/50 p-3">
-                    {list.length ? (
-                      list.map((f) => <IcBracketMatch key={f.id} f={f} />)
-                    ) : (
-                      <p className="text-center text-sm text-text-muted">A definir</p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-sm text-text-muted">Horários de Brasília. Jogo único, com prorrogação e pênaltis em caso de empate.</p>
-        </section>
-      )}
-
-      <section className="mb-8">
-        <h2 className="mb-3 border-b-2 border-green pb-2 text-lg font-bold text-text-primary">Jogos por fase</h2>
-        {fixtures.length === 0 ? (
-          <p className="text-text-secondary">Os jogos aparecem aqui assim que a tabela for carregada.</p>
-        ) : (
-          <div className="space-y-6">
-            {phaseSections.map(([order, list]) => (
-              <div key={order}>
-                <h3 className="mb-3 text-center text-base font-bold uppercase tracking-wide text-text-primary">{phaseTitle(order, list)}</h3>
-                <div className="grid gap-4 md:grid-cols-2">
-                  {list.map((f) => (
-                    <IcMatchCard key={f.id} f={f} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       <WatchPostsStrip posts={watch} title="Onde assistir os próximos jogos" />
 
