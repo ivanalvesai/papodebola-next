@@ -199,6 +199,19 @@ async function fetchFresh(): Promise<IcFixture[]> {
       byId.set(f.id, { ...f, venue: f.venue || prev?.venue || "", city: f.city || prev?.city || "" });
     }
   }
+  // O matches/next da temporada vem VAZIO na API (09/12): jogos futuros conhecidos (Copa
+  // Challenger, final) saem do match/{id}, cache de 30 min — quando o time é definido o
+  // nome troca sozinho. Jogo já encerrado no índice não é buscado de novo.
+  const missing = Object.keys(PHASES_BY_EVENT)
+    .map(Number)
+    .filter((id) => !byId.has(id) && index.find((f) => f.id === id)?.status !== "finished");
+  const singles = await Promise.all(
+    missing.map((id) => fetchAllSports<any>(`match/${id}`, 1800).catch(() => null))
+  );
+  for (const r of singles) {
+    const f = eventToFixture((r as any)?.event);
+    if (f) byId.set(f.id, f);
+  }
   return [...byId.values()];
 }
 
