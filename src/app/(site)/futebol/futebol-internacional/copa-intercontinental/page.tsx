@@ -89,13 +89,14 @@ export default async function CopaIntercontinentalPage() {
   const [page, fixtures, res, watch] = await Promise.all([
     getPayloadPage(CMS_SLUG).catch(() => null),
     getIntercontinentalFixtures().catch(() => [] as IcFixture[]),
-    getArticles({ perPage: 12, search: "Intercontinental" }).catch(() => ({ articles: [] })),
+    getArticles({ perPage: 30, search: "Intercontinental" }).catch(() => ({ articles: [] })),
     getWatchPosts({ tag: "Copa Intercontinental", upcoming: true, limit: 6 }).catch(() => []),
   ]);
   const h1 = page?.hero?.h1 || DEFAULT_H1;
   const subtitle = page?.hero?.subtitle || DEFAULT_SUBTITLE;
   const blocks = page?.layout || [];
-  const articles = res.articles;
+  // A busca do CMS também casa o corpo do texto: só entra notícia com a copa no título.
+  const articles = res.articles.filter((a) => /intercontinental/i.test(a.rewrittenTitle || a.originalTitle || ""));
 
   const live = fixtures.filter((f) => ["live", "halftime"].includes(icStatus(f)));
   const nowSec = Date.now() / 1000;

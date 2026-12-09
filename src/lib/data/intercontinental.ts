@@ -215,12 +215,40 @@ async function fetchFresh(): Promise<IcFixture[]> {
   return [...byId.values()];
 }
 
+// Placeholder → vencedor já conhecido (a API demora a trocar "Winner Round 3" pelo time).
+// Derby das Américas alimenta o mandante da Copa Challenger; a Challenger, o visitante da final.
+const FEEDS: { from: string; to: string; side: "home" | "away" }[] = [
+  { from: "derby", to: "challenger", side: "home" },
+  { from: "challenger", to: "final", side: "away" },
+];
+
+function winnerOf(f: IcFixture): { id: number; name: string } | null {
+  if (f.status !== "finished" || f.homeScore == null || f.awayScore == null) return null;
+  const h = f.homeScore + (f.homePens ?? 0) / 100;
+  const a = f.awayScore + (f.awayPens ?? 0) / 100;
+  if (h === a) return null;
+  return h > a ? { id: f.homeId, name: f.home } : { id: f.awayId, name: f.away };
+}
+
+function fillWinners(list: IcFixture[]): IcFixture[] {
+  for (const { from, to, side } of FEEDS) {
+    const src = list.find((f) => f.phase.key === from);
+    const dst = list.find((f) => f.phase.key === to);
+    const w = src && winnerOf(src);
+    if (!dst || !w) continue;
+    if (side === "home" && icIsPlaceholder(dst.home)) Object.assign(dst, { home: w.name, homeId: w.id });
+    if (side === "away" && icIsPlaceholder(dst.away)) Object.assign(dst, { away: w.name, awayId: w.id });
+    dst.pairSlug = `${slugifyCategory(dst.home)}-${slugifyCategory(dst.away)}`;
+  }
+  return list;
+}
+
 // Índice durável + API. Nunca lança.
 export async function getIntercontinentalFixtures(): Promise<IcFixture[]> {
   try {
-    return await mergeIndex(await fetchFresh());
+    return fillWinners(await mergeIndex(await fetchFresh()));
   } catch {
-    return sortFixtures(await readIndex());
+    return fillWinners(sortFixtures(await readIndex()));
   }
 }
 
@@ -234,7 +262,7 @@ export async function resolveIcMatch(dateSlug: string, pairSlug: string): Promis
     const sameDay = list.filter((f) => f.dateSlug === dateSlug);
     return sameDay.length === 1 ? sameDay[0] : null;
   };
-  return find(await readIndex()) || find(await getIntercontinentalFixtures());
+  return find(fillWinners(await readIndex())) || find(await getIntercontinentalFixtures());
 }
 
 export async function updateIcFixtureScore(
