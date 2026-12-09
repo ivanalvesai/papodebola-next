@@ -16,6 +16,7 @@ import { getMunicipalGameKeys } from "@/lib/data/municipal-game";
 import { getChampionshipData } from "@/lib/data/championship";
 import { readSnapshot } from "@/lib/data/snapshot-store";
 import { selecaoMatchHref, type SelecaoFixture } from "@/lib/data/selecao-jogos";
+import { icMatchHref, icIsPlaceholder, INTERCONTINENTAL_SEASON_ID, type IcFixture } from "@/lib/data/intercontinental";
 import { isWorldCupFixture } from "@/lib/world-cup-fixture";
 import { getTennisDraw, TENNIS_TOURNAMENTS, tennisMatchHref, type TennisTournamentSlug } from "@/lib/data/tennis";
 
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/futebol/onde-assistir`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
     { url: `${BASE}/futebol/selecao-brasileira`, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE}/futebol/copa-do-mundo-feminina`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${BASE}/futebol/futebol-internacional/copa-intercontinental`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
     { url: `${BASE}/sp`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE}/sp/santana-de-parnaiba`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE}/sp/santana-de-parnaiba/municipal`, changeFrequency: "daily", priority: 0.5 },
@@ -205,6 +207,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: (f.status === "finished" ? "monthly" : "hourly") as "monthly" | "hourly",
     priority: 0.6,
   }));
+
+  // Jogos da Copa Intercontinental — só o índice do volume (sem API). Jogo com time a
+  // definir fica de fora (a URL muda quando o time sai).
+  const icMatchPages: MetadataRoute.Sitemap = (
+    (await readSnapshot<IcFixture[]>("intercontinental", INTERCONTINENTAL_SEASON_ID).catch(() => null)) || []
+  )
+    .filter((f) => !icIsPlaceholder(f.home) && !icIsPlaceholder(f.away))
+    .map((f) => ({
+      url: `${BASE}${icMatchHref(f)}`,
+      lastModified: new Date(f.timestamp * 1000),
+      changeFrequency: (f.status === "finished" ? "monthly" : "hourly") as "monthly" | "hourly",
+      priority: 0.6,
+    }));
 
   // Artigos (cauda longa): pagina de 100 em 100 até acabar (eram só os 100 mais recentes
   // de 430+). Teto de 20 páginas. Falha de rede não derruba o sitemap (catch → []).
@@ -365,6 +380,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...champMatchPages,
     ...selecaoPages,
     ...selecaoMatchPages,
+    ...icMatchPages,
     ...articlePages,
     ...betPages,
     ...couponPages,

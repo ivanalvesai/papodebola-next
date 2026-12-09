@@ -147,6 +147,7 @@ export function MainNav() {
                   <li><div className="my-1 border-t border-border-custom" /></li>
                   <li className="px-2 pb-0.5 pt-1 text-xs font-bold uppercase tracking-wide text-text-muted">Futebol internacional</li>
                   {[
+                    { label: "Copa Intercontinental", href: "/futebol/futebol-internacional/copa-intercontinental" },
                     { label: "Liga das Nações", href: "/futebol/futebol-internacional/liga-das-nacoes" },
                   ].map((l) => (
                     <li key={l.href}>

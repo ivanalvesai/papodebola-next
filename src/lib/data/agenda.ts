@@ -1,3 +1,4 @@
+import { getIntercontinentalFixtures, icStatus, icMatchHref, icIsPlaceholder, INTERCONTINENTAL_LEAGUE, type IcFixture } from "./intercontinental";
 import { getAmistosoFixtures, amistosoStatus, amistosoMatchHref, AMISTOSOS_LEAGUE, type AmistosoFixture } from "./amistosos";
 import { scoreOf } from "@/lib/score";
 import { fetchAllSports } from "@/lib/api/allsports";
@@ -347,6 +348,28 @@ export async function getFootballAgendaForDay(
     });
   }
 
+  // Copa Intercontinental (dez/2026): índice salvo no volume + placar ao vivo.
+  const intercontinental = await getIntercontinentalFixtures().catch(() => [] as IcFixture[]);
+  for (const f of intercontinental) {
+    if (!inDay(f.timestamp)) continue;
+    const st = icStatus(f);
+    events.push({
+      id: f.id,
+      league: INTERCONTINENTAL_LEAGUE,
+      home: f.home,
+      away: f.away,
+      homeId: icIsPlaceholder(f.home) ? 0 : f.homeId,
+      awayId: icIsPlaceholder(f.away) ? 0 : f.awayId,
+      homeScore: st === "scheduled" ? null : f.homeScore,
+      awayScore: st === "scheduled" ? null : f.awayScore,
+      status: st === "finished" ? "Encerrado" : st === "halftime" ? "Intervalo" : st === "live" ? "Ao Vivo" : "",
+      statusType: f.status || "notstarted",
+      time: hhmm(f.timestamp),
+      timestamp: f.timestamp,
+      href: icMatchHref(f),
+    });
+  }
+
   events.sort(sortForBar);
   const byLeague = new Map<string, AgendaEvent[]>();
   for (const e of events) {
@@ -358,7 +381,7 @@ export async function getFootballAgendaForDay(
   // Ordem fixa dos carrosséis (pedido do Ivan, 13/11): Copa, brasileiros, amistosos,
   // Liga das Nações e Europa. Liga fora da lista vai pro fim.
   const order = new Map(
-    ["Copa do Mundo", ...FOOTBALL_AGENDA_CHAMPS.slice(0, 6).map((s) => TOURNAMENT_BY_SLUG[s]?.name || s),
+    ["Copa do Mundo", INTERCONTINENTAL_LEAGUE, ...FOOTBALL_AGENDA_CHAMPS.slice(0, 6).map((s) => TOURNAMENT_BY_SLUG[s]?.name || s),
       AMISTOSOS_LEAGUE, ...FOOTBALL_AGENDA_CHAMPS.slice(6).filter((s) => s === "liga-das-nacoes").map((s) => TOURNAMENT_BY_SLUG[s]?.name || s),
       ...FOOTBALL_AGENDA_CHAMPS.slice(6).filter((s) => s !== "liga-das-nacoes").map((s) => TOURNAMENT_BY_SLUG[s]?.name || s),
     ].map((n, i) => [n, i] as const)

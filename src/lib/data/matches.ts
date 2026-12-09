@@ -1,4 +1,5 @@
 import { getAmistosoBarMatches } from "./amistosos";
+import { getIntercontinentalBarMatches } from "./intercontinental";
 import { scoreOf } from "@/lib/score";
 import { fetchAllSports } from "@/lib/api/allsports";
 import { getLeagueCategory, TOURNAMENT_BY_ID, TOURNAMENT_BY_SLUG, champPath } from "@/lib/config";
@@ -481,7 +482,7 @@ export async function getBrazilianBarMatches(): Promise<BrazilianBarMatches> {
     getTodayMatches().catch(() => []),
     getCBFUpcomingMatches().catch(() => []),
   ]);
-  const [extraChamps, amistosos] = await Promise.all([
+  const [extraChamps, amistosos, intercontinental] = await Promise.all([
     getExtraChampBarMatches(brasiliaDayStartSec(0), brasiliaDayStartSec(BAR_EXTRA_DAYS)).catch(
       () => [] as NormalizedMatch[]
     ),
@@ -490,8 +491,13 @@ export async function getBrazilianBarMatches(): Promise<BrazilianBarMatches> {
     getAmistosoBarMatches(brasiliaDayStartSec(0), brasiliaDayStartSec(BAR_EXTRA_DAYS)).catch(
       () => [] as NormalizedMatch[]
     ),
+    // Copa Intercontinental (Palmeiras, dez/2026): índice no volume + placar ao vivo;
+    // ver src/lib/data/intercontinental.ts.
+    getIntercontinentalBarMatches(brasiliaDayStartSec(0), brasiliaDayStartSec(BAR_EXTRA_DAYS)).catch(
+      () => [] as NormalizedMatch[]
+    ),
   ]);
-  const extra = [...extraChamps, ...amistosos];
+  const extra = [...intercontinental, ...extraChamps, ...amistosos];
 
   const todayStart = brasiliaDayStartSec(0);
   const todayEnd = brasiliaDayStartSec(1);
