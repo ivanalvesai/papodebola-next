@@ -37,6 +37,13 @@ export interface ChampionshipMatch {
   // Disputa de pênaltis (mata-mata) — opcional. Quando presente, o card mostra "1 (3) X (4) 1".
   homePens?: number | null;
   awayPens?: number | null;
+  // Opcionais usados por torneios com calendário fixo (ex.: Copa Feminina 2027) antes da
+  // API ter os jogos: link próprio da página do jogo ("" = sem página), rótulos prontos de
+  // data/horário e sede.
+  href?: string;
+  dateLabel?: string;
+  timeLabel?: string;
+  venue?: string;
 }
 
 export interface CBFMatch {

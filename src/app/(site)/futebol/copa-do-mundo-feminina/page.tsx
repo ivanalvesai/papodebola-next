@@ -5,6 +5,10 @@ import { getArticles } from "@/lib/data/articles";
 import { getPayloadPage } from "@/lib/data/payload-pages";
 import { PageBlock } from "@/components/payload/page-blocks";
 import { NewsFeed } from "@/components/news/news-feed";
+import { GroupRow } from "@/components/world-cup/group-row";
+import { PhaseNav } from "@/components/world-cup/phase-nav";
+import { getWomensWorldCupGroups } from "@/lib/data/womens-world-cup";
+import { WWC_PHASES } from "@/lib/womens-world-cup-2027";
 
 // HUB da Copa do Mundo Feminina de 2027 (Brasil). Mesmo padrão do /apostas: o CONTEÚDO
 // (H1, subtítulo, SEO e blocos) é editável no /cms → Páginas, slug "copa-do-mundo-feminina";
@@ -59,6 +63,9 @@ export default async function CopaFemininaHubPage() {
   const h1 = page?.hero?.h1 || DEFAULT_H1;
   const subtitle = page?.hero?.subtitle || DEFAULT_SUBTITLE;
   const blocks = page?.layout || [];
+  // Grupos no mesmo visual da Copa masculina (classificação + rodada com setas), a partir
+  // do calendário fixo da Fifa (src/lib/womens-world-cup-2027.ts).
+  const groups = getWomensWorldCupGroups();
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -105,7 +112,20 @@ export default async function CopaFemininaHubPage() {
       <h1 className="text-2xl font-bold leading-tight text-text-primary sm:text-3xl">{h1}</h1>
       <p className="mt-2 text-sm text-text-secondary sm:text-base">{subtitle}</p>
 
-      <div className="mt-6 space-y-8">
+      <section className="mt-6">
+        <PhaseNav active="grupos" phases={WWC_PHASES} label="Fases da Copa do Mundo Feminina" />
+        <div className="space-y-4">
+          {groups.map((g) => (
+            <GroupRow key={g.name} group={g} />
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-text-muted">
+          Horários a definir pela Fifa. Onde aparecem duas sedes ou duas datas, a Fifa ainda vai
+          escolher entre elas. Clique no jogo para ver a página do confronto.
+        </p>
+      </section>
+
+      <div className="mt-8 space-y-8">
         {/* Conteúdo editável no /cms → Páginas → "Copa do Mundo Feminina 2027".
             É aqui que entram as tabelas (classificados, grupos, artilharia), os textos
             de guia e o que mais o editorial quiser, sem mexer em código. */}

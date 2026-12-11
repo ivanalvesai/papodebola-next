@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TOURNAMENTS, SPORTS } from "@/lib/config";
+import { getEditableText } from "@/components/editable";
 
 const T = TOURNAMENTS;
 
@@ -51,8 +52,19 @@ function FooterColumn({
   );
 }
 
-export function Footer() {
+export async function Footer() {
   const sportLinks = SPORTS.map((s) => ({ label: s.name, href: s.href }));
+  // Redes sociais: URLs editáveis no /cms (Configurações do site > Redes sociais).
+  const [instagram, x, youtube] = await Promise.all([
+    getEditableText("site.social.instagram").catch(() => ""),
+    getEditableText("site.social.x").catch(() => ""),
+    getEditableText("site.social.youtube").catch(() => ""),
+  ]);
+  const social = [
+    { label: "Instagram", href: instagram },
+    { label: "X (Twitter)", href: x },
+    { label: "YouTube", href: youtube },
+  ].filter((l) => l.href);
 
   return (
     <footer className="bg-footer-bg text-text-inverse mt-auto">
@@ -65,6 +77,25 @@ export function Footer() {
               Portal de futebol brasileiro e mundial com notícias, placares,
               classificações e muito mais.
             </p>
+            {social.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-2 text-sm font-semibold">Siga o Papo de Bola</p>
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {social.map((l) => (
+                    <li key={l.label}>
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer me"
+                        className="text-text-muted transition-colors hover:text-white hover:underline"
+                      >
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <FooterColumn title="Campeonatos" links={FOOTER_CHAMPS} />
