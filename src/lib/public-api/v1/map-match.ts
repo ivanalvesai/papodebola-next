@@ -11,7 +11,8 @@ import { doDa } from "../../pt-gender.ts";
 const lado = (isHome: boolean | null | undefined) => (isHome == null ? null : isHome ? "mandante" : "visitante") as "mandante" | "visitante" | null;
 
 export function teamRef(id: number, nome: string): TimeRefV1 {
-  return { id, nome, escudo: `/v1/imagens/time/${id}` };
+  // id 0 = seleção/time ainda a definir (ex.: vaga da repescagem): sem escudo.
+  return { id, nome, escudo: id > 0 ? `/v1/imagens/time/${id}` : "" };
 }
 
 function placar(h: number | null | undefined, a: number | null | undefined, hp?: number | null, ap?: number | null): PlacarV1 {
@@ -31,7 +32,10 @@ function resumo(x: { id: number; homeId: number; awayId: number; home: string; a
 }
 
 export function fromChampionshipMatch(m: ChampionshipMatch, campeonato?: string): JogoResumoV1 {
-  return resumo({ id: m.id, homeId: m.homeId, awayId: m.awayId, home: m.home, away: m.away, ts: m.timestamp, raw: m.status, desc: m.statusDesc, hs: m.homeScore, as: m.awayScore, hp: m.homePens, ap: m.awayPens, campeonato, rodada: m.round });
+  const j = resumo({ id: m.id, homeId: m.homeId, awayId: m.awayId, home: m.home, away: m.away, ts: m.timestamp, raw: m.status, desc: m.statusDesc, hs: m.homeScore, as: m.awayScore, hp: m.homePens, ap: m.awayPens, campeonato, rodada: m.round });
+  if (m.venue) j.local = m.venue;
+  if (m.timeLabel) j.horarioDefinido = false;
+  return j;
 }
 
 export function fromAgendaEvent(e: AgendaEvent): JogoResumoV1 {

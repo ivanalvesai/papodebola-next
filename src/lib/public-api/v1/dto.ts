@@ -3,7 +3,8 @@ import type { StatusV1 } from "./status.ts";
 // Contrato público v1 (campos em português, ids do Sofascore). Mudança que quebra formato = /v2.
 export interface TimeRefV1 { id: number; nome: string; escudo: string }       // escudo = "/v1/imagens/time/{id}"
 export interface PlacarV1 { mandante: number | null; visitante: number | null; penaltisMandante?: number | null; penaltisVisitante?: number | null }
-export interface JogoResumoV1 { id: number; campeonato?: string; rodada?: number; inicio: string; inicioTs: number; status: StatusV1; statusTexto: string; mandante: TimeRefV1; visitante: TimeRefV1; placar: PlacarV1 }
+// local/horarioDefinido só vêm quando o calendário ainda não tem horário (ex.: Copa Feminina 2027).
+export interface JogoResumoV1 { id: number; campeonato?: string; rodada?: number; local?: string; horarioDefinido?: boolean; inicio: string; inicioTs: number; status: StatusV1; statusTexto: string; mandante: TimeRefV1; visitante: TimeRefV1; placar: PlacarV1 }
 export interface LinhaTabelaV1 { posicao: number; time: TimeRefV1; pontos: number; jogos: number; vitorias: number; empates: number; derrotas: number; golsPro: number; golsContra: number; saldo: number; zona: string; variacao: number; ultimos: ("V" | "E" | "D")[] }
 export interface GrupoTabelaV1 { nome: string; linhas: LinhaTabelaV1[] }
 export interface RodadaRefV1 { chave: string; numero: number; nome: string; mataMata: boolean }

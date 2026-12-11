@@ -8,11 +8,13 @@ import { readSnapshot } from "@/lib/data/snapshot-store";
 import type { ChampionshipData } from "@/types/tournament";
 import type { AgendaLeagueGroup } from "@/lib/data/agenda";
 import { V1ErrorLike } from "./v1-error.ts";
+import { WWC_V1, wwcChampionshipData } from "./womens-world-cup";
 
 import { ownGet } from "./validate.ts";
 export { parseId, parseDay, isStale } from "./validate.ts";
 
 export async function championship(slug: string): Promise<{ t: Tournament; d: ChampionshipData }> {
+  if (slug === WWC_V1.slug) return { t: WWC_V1 as Tournament, d: wwcChampionshipData() };
   const t = ownGet(TOURNAMENT_BY_SLUG, slug);
   if (!t || !t.seasonId) throw new V1ErrorLike(404, "nao_encontrado", "Campeonato não encontrado.");
   const d = await getChampionshipData(slug);
