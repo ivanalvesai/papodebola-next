@@ -8,7 +8,7 @@ import { NewsFeed } from "@/components/news/news-feed";
 import { GroupRow } from "@/components/world-cup/group-row";
 import { PhaseNav } from "@/components/world-cup/phase-nav";
 import { getWomensWorldCupGroups } from "@/lib/data/womens-world-cup";
-import { WWC_PHASES } from "@/lib/womens-world-cup-2027";
+import { WWC_PHASES, WWC_TEAM_ID } from "@/lib/womens-world-cup-2027";
 
 // HUB da Copa do Mundo Feminina de 2027 (Brasil). Mesmo padrão do /apostas: o CONTEÚDO
 // (H1, subtítulo, SEO e blocos) é editável no /cms → Páginas, slug "copa-do-mundo-feminina";
@@ -91,7 +91,19 @@ export default async function CopaFemininaHubPage() {
     startDate: "2027-06-24",
     endDate: "2027-07-25",
     eventStatus: "https://schema.org/EventScheduled",
-    location: { "@type": "Country", name: "Brasil" },
+    location: {
+      "@type": "Place",
+      name: "Brasil (8 cidades-sede)",
+      address: { "@type": "PostalAddress", addressCountry: "BR" },
+    },
+    // Participantes: as seleções já definidas (as 3 vagas da repescagem entram depois).
+    performer: Object.keys(WWC_TEAM_ID).map((name) => ({ "@type": "SportsTeam", name })),
+    offers: {
+      "@type": "Offer",
+      url: "https://www.fifa.com/tickets",
+      availability: "https://schema.org/InStock",
+      validFrom: "2026-12-11",
+    },
     organizer: { "@type": "Organization", name: "FIFA", url: "https://www.fifa.com" },
     url: `${SITE_URL}${PATH}`,
   };
