@@ -91,6 +91,16 @@ export default async function CopaFemininaJogoPage({ params }: Params) {
     },
     homeTeam: { "@type": "SportsTeam", name: m.home },
     awayTeam: { "@type": "SportsTeam", name: m.away },
+    performer: [
+      { "@type": "SportsTeam", name: m.home },
+      { "@type": "SportsTeam", name: m.away },
+    ],
+    offers: {
+      "@type": "Offer",
+      url: "https://www.fifa.com/tickets",
+      availability: "https://schema.org/InStock",
+      validFrom: "2026-12-11",
+    },
     competitor: [
       { "@type": "SportsTeam", name: m.home },
       { "@type": "SportsTeam", name: m.away },

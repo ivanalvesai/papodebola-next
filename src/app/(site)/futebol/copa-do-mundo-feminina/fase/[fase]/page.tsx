@@ -66,6 +66,17 @@ export default async function CopaFemininaFasePage({ params }: { params: Promise
             address: { "@type": "PostalAddress", addressLocality: s.city.split(", ").pop(), addressCountry: "BR" },
           },
           organizer: { "@type": "Organization", name: "FIFA", url: "https://www.fifa.com" },
+          // Seleções ainda indefinidas: o "performer" é o slot (ex.: 1º do Grupo A).
+          performer: [
+            { "@type": "SportsTeam", name: s.homeSlot },
+            { "@type": "SportsTeam", name: s.awaySlot },
+          ],
+          offers: {
+            "@type": "Offer",
+            url: "https://www.fifa.com/tickets",
+            availability: "https://schema.org/InStock",
+            validFrom: "2026-12-11",
+          },
         })),
       }
     : null;
