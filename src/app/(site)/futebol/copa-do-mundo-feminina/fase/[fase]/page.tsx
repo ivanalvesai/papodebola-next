@@ -9,7 +9,7 @@ import { NewsFeed } from "@/components/news/news-feed";
 import { getArticles } from "@/lib/data/articles";
 import { getWomensWorldCupKnockout } from "@/lib/data/womens-world-cup";
 import { knockoutVenueLabel } from "@/lib/world-cup-knockout-schedule";
-import { WWC_KNOCKOUT_PHASES, WWC_NAME, WWC_PATH, WWC_PHASES } from "@/lib/womens-world-cup-2027";
+import { WWC_KNOCKOUT_PHASES, WWC_NAME, WWC_OG_IMAGE, WWC_PATH, WWC_PHASES } from "@/lib/womens-world-cup-2027";
 
 // Fases eliminatórias da Copa do Mundo Feminina 2027 — mesmo visual das fases da Copa
 // masculina. Hoje mostram o calendário fixo da Fifa (data, estádio e slots "1º do Grupo A");
@@ -35,7 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ fase: str
     title: { absolute: `${title} | Papo de Bola` },
     description,
     alternates: { canonical: phase.href },
-    openGraph: { title, description, url: `${SITE_URL}${phase.href}`, type: "website" },
+    openGraph: { title, description, url: `${SITE_URL}${phase.href}`, type: "website", images: [{ url: `${SITE_URL}${WWC_OG_IMAGE}`, width: 1200, height: 630, alt: "Copa do Mundo Feminina 2027: tabela e grupos" }] },
+    twitter: { card: "summary_large_image", title, description, images: [`${SITE_URL}${WWC_OG_IMAGE}`] },
   };
 }
 
@@ -55,7 +56,7 @@ export default async function CopaFemininaFasePage({ params }: { params: Promise
           "@type": "SportsEvent",
           name: `${s.thirdPlace ? "Disputa de 3º lugar" : phase.longLabel}: ${s.homeSlot} x ${s.awaySlot} — ${WWC_NAME}`,
           sport: "Soccer",
-          image: [`${SITE_URL}/og-image.jpg`],
+          image: [`${SITE_URL}${WWC_OG_IMAGE}`],
           description: `${phase.longLabel} da ${WWC_NAME}: ${s.homeSlot} x ${s.awaySlot} em ${knockoutVenueLabel(s)}.`,
           url: `${SITE_URL}${phase.href}`,
           startDate: s.date,
