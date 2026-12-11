@@ -11,6 +11,8 @@ import type { KnockoutScheduleMatch } from "@/lib/world-cup-knockout-schedule";
 
 export const WWC_PATH = "/futebol/copa-do-mundo-feminina";
 export const WWC_NAME = "Copa do Mundo Feminina 2027";
+/** Imagem de compartilhamento (WhatsApp/redes), 1200x630. Foto: FIFA. */
+export const WWC_OG_IMAGE = "/og/copa-do-mundo-feminina-2027.jpg";
 
 // id da seleção FEMININA na API esportiva → escudo/bandeira em /api/team-img/{id}
 export const WWC_TEAM_ID: Record<string, number> = {

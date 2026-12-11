@@ -8,7 +8,7 @@ import { NewsFeed } from "@/components/news/news-feed";
 import { GroupRow } from "@/components/world-cup/group-row";
 import { PhaseNav } from "@/components/world-cup/phase-nav";
 import { getWomensWorldCupGroups } from "@/lib/data/womens-world-cup";
-import { WWC_PHASES, WWC_TEAM_ID } from "@/lib/womens-world-cup-2027";
+import { WWC_OG_IMAGE, WWC_PHASES, WWC_TEAM_ID } from "@/lib/womens-world-cup-2027";
 
 // HUB da Copa do Mundo Feminina de 2027 (Brasil). Mesmo padrão do /apostas: o CONTEÚDO
 // (H1, subtítulo, SEO e blocos) é editável no /cms → Páginas, slug "copa-do-mundo-feminina";
@@ -49,7 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: `${SITE_URL}${PATH}`,
       type: "website",
+      images: [{ url: `${SITE_URL}${WWC_OG_IMAGE}`, width: 1200, height: 630, alt: "Copa do Mundo Feminina 2027: tabela e grupos" }],
     },
+    twitter: { card: "summary_large_image", title, description, images: [`${SITE_URL}${WWC_OG_IMAGE}`] },
   };
 }
 
@@ -85,7 +87,7 @@ export default async function CopaFemininaHubPage() {
     sport: "Futebol",
     // image/description: campos recomendados do rich result de Event (o GSC acusa
     // "Missing field image/description" sem eles).
-    image: [`${SITE_URL}/og-image.jpg`],
+    image: [`${SITE_URL}${WWC_OG_IMAGE}`],
     description:
       "Copa do Mundo Feminina da FIFA 2027 no Brasil: seleções classificadas, grupos, tabela de jogos, datas, sedes e onde assistir.",
     startDate: "2027-06-24",

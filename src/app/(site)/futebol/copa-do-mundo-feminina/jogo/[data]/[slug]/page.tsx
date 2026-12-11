@@ -12,6 +12,7 @@ import { getWomensWorldCupGroups } from "@/lib/data/womens-world-cup";
 import {
   WWC_GROUP_MATCHES,
   WWC_NAME,
+  WWC_OG_IMAGE,
   WWC_PATH,
   WWC_TEAM_ID,
   wwcDateLabel,
@@ -52,7 +53,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: href },
-    openGraph: { title, description, url: `${SITE_URL}${href}`, type: "article" },
+    openGraph: { title, description, url: `${SITE_URL}${href}`, type: "article", images: [{ url: `${SITE_URL}${WWC_OG_IMAGE}`, width: 1200, height: 630, alt: "Copa do Mundo Feminina 2027: tabela e grupos" }] },
+    twitter: { card: "summary_large_image", title, description, images: [`${SITE_URL}${WWC_OG_IMAGE}`] },
   };
 }
 
@@ -79,7 +81,7 @@ export default async function CopaFemininaJogoPage({ params }: Params) {
     "@type": "SportsEvent",
     name: `${m.home} x ${m.away} — ${WWC_NAME}`,
     sport: "Soccer",
-    image: [`${SITE_URL}/og-image.jpg`],
+    image: [`${SITE_URL}${WWC_OG_IMAGE}`],
     description: `${m.round}ª rodada do Grupo ${m.group} da ${WWC_NAME}.`,
     startDate: m.date,
     eventStatus: "https://schema.org/EventScheduled",
