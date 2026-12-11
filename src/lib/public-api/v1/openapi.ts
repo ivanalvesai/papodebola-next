@@ -53,9 +53,11 @@ components:
     JogoResumo:
       type: object
       properties:
-        id: { type: integer }
+        id: { type: integer, description: "Negativo = jogo ainda sem id no fornecedor (ex.: Copa Feminina 2027 antes da tabela oficial); não consultar /v1/jogos/{id} com ele" }
         campeonato: { type: string }
         rodada: { type: integer }
+        local: { type: string, description: "Estádio e cidade quando já definidos pelo calendário; pode listar 2 opções separadas por ou", example: "Maracanã, Rio de Janeiro" }
+        horarioDefinido: { type: boolean, description: "false = só a data é oficial; inicio/inicioTs ficam ao meio-dia de Brasília até a Fifa divulgar o horário" }
         inicio: { type: string, example: "2026-11-18T19:00:00-03:00" }
         inicioTs: { type: integer, description: Unix (s) }
         status: { $ref: "#/components/schemas/Status" }
@@ -249,6 +251,7 @@ paths:
   /v1/campeonatos:
     get:
       summary: Campeonatos cobertos
+      description: "Inclui a Copa do Mundo Feminina 2027 (slug copa-do-mundo-feminina): 8 grupos do sorteio com classificação, rodadas 1 a 3 (chaves 1, 2, 3) e mata-mata (chaves oitavas, quartas, semifinais, final). Seleção ainda indefinida (repescagem ou vaga do mata-mata) vem com time.id = 0 e escudo vazio."
       responses:
         "200": { description: OK (cache 1 h), content: { application/json: { schema: { properties: { data: { type: array, items: { type: object, properties: { slug: { type: string }, nome: { type: string }, id: { type: integer }, temporadaId: { type: [integer, "null"] } } } }, meta: { $ref: "#/components/schemas/Meta" } } } } } }
         "401": { $ref: "#/components/responses/Erro401" }
