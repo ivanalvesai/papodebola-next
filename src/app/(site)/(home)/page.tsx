@@ -117,8 +117,11 @@ export default async function HomePage() {
   // existem (cacheados+gateados, compartilhados com as páginas das ligas). Só liga o
   // polling quando há jogo ao vivo ou prestes a começar (≤90min) — senão o bar fica estático.
   const nowSec = Date.now() / 1000;
+  // Os jogos da agenda (ligas europeias, id `agd_*`, desde 11/12) não ligam o polling do
+  // Brasileirão: o placar ao vivo deles vem do matches/live do próprio render.
   const leagueLiveSoon = brazilBar.today.some(
     (m) =>
+      !m.id.startsWith("agd_") &&
       !(m.leagueId != null && m.leagueId in BAR_EXTRA_LIVE_SLUG) &&
       (m.status === "live" ||
       m.status === "halftime" ||
