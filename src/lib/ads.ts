@@ -18,8 +18,10 @@ export function adsAllowedHost(host: string): boolean {
   return host === "www.papodebola.com.br" || host === "papodebola.com.br";
 }
 
-// Categorias sem anúncio (política do AdSense para jogos de azar).
-export const NO_ADS_CATEGORIES = new Set(["Casas de Apostas"]);
+// Categorias sem anúncio: Casas de Apostas (política do AdSense para jogos de azar) e
+// Cupons (pedido do Ivan, 10/12: anúncio automático de produto se mistura com as nossas
+// vitrines de afiliado).
+export const NO_ADS_CATEGORIES = new Set(["Casas de Apostas", "Cupons"]);
 
 const CONTAINER_TAGS = new Set(["div", "ul", "ol", "table", "blockquote", "figure", "details", "section", "aside", "pre"]);
 
