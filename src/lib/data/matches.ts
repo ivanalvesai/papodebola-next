@@ -8,6 +8,7 @@ import { translateCountry } from "@/lib/i18n/countries";
 import { SELECAO_BY_ID } from "@/lib/selecoes";
 import { worldCupMatchHref, matchDateSlug, matchPairSlug } from "@/lib/world-cup-match-url";
 import { getCBFUpcomingMatches } from "./cbf-calendar";
+import { getStoredFootballAgenda, type AgendaEvent } from "./agenda";
 import { getChampionshipData } from "./championship";
 import {
   getWorldCupKnockoutFixtures,
@@ -477,12 +478,58 @@ async function getExtraChampBarMatches(fromSec: number, toSec: number): Promise<
   return out;
 }
 
+// Jogos de HOJE das ligas da agenda de futebol (Premier, LaLiga, Serie A, Bundesliga,
+// Ligue 1…), lidos do store que o cron do dev grava a cada minuto (data/snapshots/agenda).
+// Custo zero de API. Entraram em 11/12/2026: fora da temporada brasileira a aba "Hoje"
+// ficava "Nenhum jogo encontrado" mesmo com rodada na Europa.
+const TOURNAMENT_BY_NAME: Record<string, (typeof TOURNAMENT_BY_ID)[number]> = Object.fromEntries(
+  Object.values(TOURNAMENT_BY_ID).map((t) => [t.name, t])
+);
+
+async function getStoredAgendaBarMatches(): Promise<NormalizedMatch[]> {
+  const groups = await getStoredFootballAgenda().catch(() => []);
+  const out: NormalizedMatch[] = [];
+  for (const g of groups) {
+    const t = TOURNAMENT_BY_NAME[g.league];
+    for (const e of g.events as AgendaEvent[]) {
+      if (!e.homeId || !e.awayId || !e.timestamp) continue;
+      const live = e.statusType === "inprogress";
+      const finished = e.statusType === "finished";
+      const date = ddmmyyyyBR(e.timestamp);
+      out.push({
+        id: `agd_${e.id}`,
+        apiId: e.id,
+        league: g.league,
+        leagueId: t?.id,
+        country: "",
+        homeTeam: e.home,
+        awayTeam: e.away,
+        homeScore: live || finished ? e.homeScore : null,
+        awayScore: live || finished ? e.awayScore : null,
+        homeLogo: `/api/team-img/${e.homeId}`,
+        awayLogo: `/api/team-img/${e.awayId}`,
+        time: e.time || hhmmBR(e.timestamp),
+        date,
+        timestamp: e.timestamp,
+        status: live ? "live" : finished ? "finished" : "scheduled",
+        statusText: finished ? "Encerrado" : live ? e.status || "Ao Vivo" : date,
+        minute: "",
+        category: t ? getLeagueCategory(t.id) : "",
+        homeId: e.homeId,
+        awayId: e.awayId,
+        href: e.href,
+      });
+    }
+  }
+  return out;
+}
+
 export async function getBrazilianBarMatches(): Promise<BrazilianBarMatches> {
   const [todayRaw, cbf] = await Promise.all([
     getTodayMatches().catch(() => []),
     getCBFUpcomingMatches().catch(() => []),
   ]);
-  const [extraChamps, amistosos, intercontinental] = await Promise.all([
+  const [extraChamps, amistosos, intercontinental, agendaToday] = await Promise.all([
     getExtraChampBarMatches(brasiliaDayStartSec(0), brasiliaDayStartSec(BAR_EXTRA_DAYS)).catch(
       () => [] as NormalizedMatch[]
     ),
@@ -496,8 +543,9 @@ export async function getBrazilianBarMatches(): Promise<BrazilianBarMatches> {
     getIntercontinentalBarMatches(brasiliaDayStartSec(0), brasiliaDayStartSec(BAR_EXTRA_DAYS)).catch(
       () => [] as NormalizedMatch[]
     ),
+    getStoredAgendaBarMatches().catch(() => [] as NormalizedMatch[]),
   ]);
-  const extra = [...intercontinental, ...extraChamps, ...amistosos];
+  const extra = [...intercontinental, ...extraChamps, ...amistosos, ...agendaToday];
 
   const todayStart = brasiliaDayStartSec(0);
   const todayEnd = brasiliaDayStartSec(1);
