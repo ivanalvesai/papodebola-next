@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -102,6 +102,15 @@ function StandingsTable({ rows }: { rows: StandingRow[] }) {
   );
 }
 
+function MaybeLink({ href, children }: { href: string; children: ReactNode }) {
+  if (!href) return <div className="block px-3 py-2.5">{children}</div>;
+  return (
+    <Link href={href} className="block px-3 py-2.5 transition-colors hover:bg-body/60">
+      {children}
+    </Link>
+  );
+}
+
 function MatchMini({ m }: { m: ChampionshipMatch }) {
   // Override ao vivo (placar/status) vindo do polling; cai pro dado estático se ausente.
   const ls = useLiveScore(m.id);
@@ -113,14 +122,15 @@ function MatchMini({ m }: { m: ChampionshipMatch }) {
   const statusDesc = ls?.statusDesc || m.statusDesc;
   const started = homeScore !== null && awayScore !== null;
   const t = br(m.timestamp);
-  const href = worldCupMatchHref(m.timestamp, m.homeId, m.awayId, m.home, m.away);
+  // href próprio (torneios de calendário fixo); "" = jogo ainda sem página (vaga indefinida).
+  const href = m.href ?? worldCupMatchHref(m.timestamp, m.homeId, m.awayId, m.home, m.away);
 
   return (
     <div className="border-b border-border-light last:border-0">
       {/* Confronto inteiro clicável -> página do jogo */}
-      <Link href={href} className="block px-3 py-2.5 transition-colors hover:bg-body/60">
+      <MaybeLink href={href}>
         <div className="mb-1.5 text-center text-[11px] text-text-muted">
-          {t.wd}, {t.date} &middot; {t.time}
+          {m.dateLabel ?? `${t.wd}, ${t.date}`} &middot; {m.timeLabel ?? t.time}
         </div>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center">
           <div className="flex min-w-0 items-center justify-end gap-1.5">
@@ -161,7 +171,10 @@ function MatchMini({ m }: { m: ChampionshipMatch }) {
             </span>
           </div>
         )}
-      </Link>
+        {m.venue && !isLive && !isFinished && (
+          <div className="mt-1 text-center text-[11px] text-text-muted">{m.venue}</div>
+        )}
+      </MaybeLink>
     </div>
   );
 }

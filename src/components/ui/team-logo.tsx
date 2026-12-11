@@ -19,7 +19,8 @@ export function TeamLogo({
 }: TeamLogoProps) {
   // /api/team-img: arquivo local (volume) → fallback API autenticada. Evita o proxy
   // /img/team (Sofascore), que bloqueia o IP e quebra os escudos.
-  const url = src ?? (teamId != null ? `/api/team-img/${teamId}` : null);
+  // id 0/"" = sem time definido (ex.: vaga da repescagem) → círculo neutro.
+  const url = src ?? (teamId ? `/api/team-img/${teamId}` : null);
 
   if (!url) {
     return (

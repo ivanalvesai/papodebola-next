@@ -2,20 +2,30 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WC_PHASES } from "@/lib/world-cup-phases";
 
+type PhaseLink = { slug: string; longLabel: string; href: string };
+
 // Paginador de fases da Copa, estilo o das rodadas: mostra só a fase atual e
 // as setas ◄ ► levam pra fase anterior/seguinte (cada uma tem URL própria). As
 // demais fases não aparecem de cara — vão sendo reveladas conforme se avança.
-export function PhaseNav({ active }: { active: string }) {
-  const idx = Math.max(0, WC_PHASES.findIndex((p) => p.slug === active));
-  const current = WC_PHASES[idx];
-  const prev = WC_PHASES[idx - 1];
-  const next = WC_PHASES[idx + 1];
+export function PhaseNav({
+  active,
+  phases = WC_PHASES,
+  label = "Fases da Copa do Mundo",
+}: {
+  active: string;
+  phases?: PhaseLink[];
+  label?: string;
+}) {
+  const idx = Math.max(0, phases.findIndex((p) => p.slug === active));
+  const current = phases[idx];
+  const prev = phases[idx - 1];
+  const next = phases[idx + 1];
 
   const arrowBase =
     "flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition-colors";
 
   return (
-    <nav aria-label="Fases da Copa do Mundo" className="mb-4">
+    <nav aria-label={label} className="mb-4">
       <div className="flex h-12 items-center justify-between gap-1 rounded-lg bg-green px-3 text-white">
         {prev ? (
           <Link href={prev.href} aria-label={`Fase anterior: ${prev.longLabel}`} className={`${arrowBase} hover:bg-white/30`}>
